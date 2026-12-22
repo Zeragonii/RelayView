@@ -7,6 +7,7 @@ This repository now contains the original Windows PySide6/libmpv RelayView and a
 ## Android features implemented in source
 
 - Android phone, tablet, and Google/Android TV launcher entry points, dark responsive UI.
+- Rotating the device or resizing the window keeps the current grid and fullscreen players connected. The camera list moves above or beside the grid as space allows.
 - File-picker import/export of RelayView `.m3u`/`.m3u8` camera playlists, preserving `group-title`, `tvg-id`, `tvg-name`, `relayview-favorite`, `relayview-notes` and unknown EXTINF attributes.
 - Camera add/edit/delete, reorder, favourites, group filtering, search, notes.
 - Select a grid tile, then tap a camera in the list to assign it. Swap tiles using the swap button on one tile followed by another tile. Saved layout presets and JSON import/export.
@@ -121,6 +122,7 @@ Clients GET `https://github.com/OWNER/REPO/releases/latest/download/android-upda
 
 ### Known limitations / acceptance tests
 
+- **Rotation check (v0.7.1)** Start a live 2×2 grid and rotate portrait → landscape → portrait with the camera list visible, then hidden. Repeat while already in fullscreen. Check that video keeps playing and that the RTSP server shows the same sessions through each rotation. Repeat while paused and muted to check those controls stay set. Entering fullscreen can still switch a configured substream to the main feed.
 - **Required:** GitHub CI completes the Android Gradle build and tests, APK signatures verify, physical Android hardware displays one H.264 RTSP stream and a 2×2 grid, Wi‑Fi disruptions reconnect, release APK updates successfully over the previous release without data loss.
 - **Required:** Check Android TV remote focus, 4K display layouts, and device decoding capacity. A `4×4` grid is selectable but is *not* a promise that a device can decode 16 independent feeds.
 - **Required:** Confirm zoom/pan works on real `TextureView`-backed playback surfaces; if OEM graphics drivers behave differently, adjust view transforms.

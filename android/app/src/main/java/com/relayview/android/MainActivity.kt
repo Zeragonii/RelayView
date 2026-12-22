@@ -96,7 +96,7 @@ class MainActivity : ComponentActivity() {
                 var showGateway by remember { mutableStateOf(false) }
                 var ptzCamera by remember { mutableStateOf<Camera?>(null) }
                 // These are small UI preferences, not persisted playlist data.
-                // Save them across Activity recreation (including orientation changes).
+                // Preserve them if Android must recreate the Activity for other changes.
                 var fullscreen by rememberSaveable { mutableStateOf<Int?>(null) }
                 var showList by rememberSaveable { mutableStateOf(true) }
                 var muted by rememberSaveable { mutableStateOf(true) }
@@ -290,31 +290,28 @@ private fun RelayScreen(
     ) { innerPadding ->
         BoxWithConstraints(Modifier.fillMaxSize().padding(innerPadding)) {
             val wide = maxWidth >= 700.dp
-            if (fullscreen != null) {
-                // Completely hide the camera list and app toolbar in immersive mode.
-                GridViewer(Modifier.fillMaxSize(), state, fullscreen, muted, paused,
-                    onSelect, onFullscreen, onSwap, onPtz)
-            } else if (wide) {
-                Row(Modifier.fillMaxSize()) {
-                    if (showList) CameraSidebar(
-                        Modifier.width(300.dp).fillMaxHeight(), state, onAssign,
-                        cameraFilter, onCameraFilter, favouritesOnly, onFavouritesOnly,
-                        onImport, onExport, onAdd, onEdit, onFavourite, onMoveCamera,
-                    )
-                    GridViewer(Modifier.weight(1f).fillMaxHeight(), state, fullscreen, muted, paused,
-                        onSelect, onFullscreen, onSwap, onPtz)
-                }
-            } else {
-                Column(Modifier.fillMaxSize()) {
-                    if (showList) CameraSidebar(
-                        Modifier.fillMaxWidth().weight(0.48f), state, onAssign,
-                        cameraFilter, onCameraFilter, favouritesOnly, onFavouritesOnly,
-                        onImport, onExport, onAdd, onEdit, onFavourite, onMoveCamera,
-                    )
-                    GridViewer(Modifier.fillMaxWidth().weight(if (showList) 0.52f else 1f), state,
-                        fullscreen, muted, paused, onSelect, onFullscreen, onSwap, onPtz)
-                }
+            val listVisible = showList && fullscreen == null
+            val sidebarWidth = 300.dp
+            val listHeightFraction = 0.48f
+            if (listVisible) {
+                val listModifier = if (wide) Modifier.width(sidebarWidth).fillMaxHeight()
+                    else Modifier.fillMaxWidth().fillMaxHeight(listHeightFraction)
+                CameraSidebar(
+                    listModifier, state, onAssign,
+                    cameraFilter, onCameraFilter, favouritesOnly, onFavouritesOnly,
+                    onImport, onExport, onAdd, onEdit, onFavourite, onMoveCamera,
+                )
             }
+
+            // Keep one grid in composition. Moving it between a Row and a Column
+            // disposes every CameraTile (and releases its player) on rotation.
+            val gridModifier = when {
+                !listVisible -> Modifier.fillMaxSize()
+                wide -> Modifier.fillMaxSize().padding(start = sidebarWidth)
+                else -> Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(1f - listHeightFraction)
+            }
+            GridViewer(gridModifier, state, fullscreen, muted, paused,
+                onSelect, onFullscreen, onSwap, onPtz)
         }
     }
 }

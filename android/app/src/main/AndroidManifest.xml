@@ -15,6 +15,7 @@
         android:supportsRtl="true">
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:exported="true"
             android:screenOrientation="unspecified">
             <intent-filter>
